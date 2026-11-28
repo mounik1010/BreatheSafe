@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -22,6 +23,10 @@ export const unstable_settings = {
 
 function RootShell() {
   const { resolvedTheme, colors } = useTheme();
+
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>

@@ -1,3 +1,5 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { MapPin } from 'lucide-react-native';
 import React, { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import MapView, {
@@ -7,6 +9,7 @@ import MapView, {
   PROVIDER_GOOGLE,
 } from 'react-native-maps';
 
+import { Card } from '@/components/ui/Card';
 import { useTheme } from '@/context/ThemeContext';
 import { ClientConfig } from '@/services/config';
 import { Radii, Spacing, Typography } from '@/theme/tokens';
@@ -63,8 +66,15 @@ export function MapCanvas({
     }
   }, [origin, destination, routes, selectedRouteId]);
 
-  // On Android Expo Go, default provider uses Google Maps; on iOS, use Google
-  // provider only when a custom iOS key is built into a Dev Build.
+  const isExpoGo =
+    Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+  const androidStandaloneMissingKey =
+    Platform.OS === 'android' &&
+    !isExpoGo &&
+    !ClientConfig.integrationStatus.googleMapsMobileConfigured.android;
+
+  // On Android Expo Go, default provider uses Expo Go's bundled Maps config;
+  // on standalone Android builds, use Google Maps only when GOOGLE_MAPS_ANDROID_KEY is present.
   const provider =
     Platform.OS === 'android' ||
     ClientConfig.integrationStatus.googleMapsMobileConfigured.ios
@@ -75,6 +85,27 @@ export function MapCanvas({
     if (pickTarget === 'none') return;
     onMapPick(event.nativeEvent.coordinate);
   };
+
+  if (androidStandaloneMissingKey) {
+    return (
+      <Card variant="tinted" style={styles.fallbackCard}>
+        <MapPin size={22} color={colors.primary} />
+        <Text style={[Typography.subheading, { color: colors.text }]}>
+          Android Maps SDK Key Required for Map Tiles
+        </Text>
+        <Text
+          style={[
+            Typography.caption,
+            { color: colors.textSecondary, textAlign: 'center' },
+          ]}
+        >
+          Route search, exposure scoring, and Start Navigation work normally.
+          Add GOOGLE_MAPS_ANDROID_KEY in EAS Environment Variables to enable
+          interactive map tiles inside standalone APKs.
+        </Text>
+      </Card>
+    );
+  }
 
   return (
     <View style={[styles.container, { borderColor: colors.border }]}>
@@ -146,6 +177,12 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     overflow: 'hidden',
     borderWidth: 1,
+  },
+  fallbackCard: {
+    minHeight: 150,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
   },
   map: {
     flex: 1,
