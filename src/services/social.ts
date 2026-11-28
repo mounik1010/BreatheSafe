@@ -1,6 +1,6 @@
 import { supabase } from '@/services/supabase';
-import { LeaderboardEntryRow } from '@/types/database';
-import {
+import type { LeaderboardEntryRow } from '@/types/database';
+import type {
   AchievementWithStatus,
   ActivityHistoryRecord,
   ChallengeCompletionRecord,
@@ -18,6 +18,9 @@ export const CO2_IMPACT_FORMULAS = [
   'Household electricity conservation: ~0.70 kg CO2 per kWh avoided (regional thermal-grid baseline).',
 ];
 
+/**
+ * Fetches verified leaderboard standings via `get_leaderboard_entries` scoped to All, Kin, or Kith.
+ */
 export async function fetchLeaderboard(
   scope: LeaderboardScope,
   period: LeaderboardPeriod
@@ -138,6 +141,10 @@ export async function removeConnection(connectionId: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Aggregates weekly/monthly points, 7-day completion chart bars, recent history,
+ * and achievement unlock statuses for the signed-in user.
+ */
 export async function fetchProfileStatistics(
   userId: string
 ): Promise<ProfileStatisticsBundle> {

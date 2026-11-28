@@ -39,6 +39,7 @@ interface AuthContextValue {
         ProfileRow,
         | 'display_name'
         | 'home_city'
+        | 'avatar_url'
         | 'location_sharing_enabled'
         | 'leaderboard_opt_in'
       >
@@ -193,6 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ProfileRow,
           | 'display_name'
           | 'home_city'
+          | 'avatar_url'
           | 'location_sharing_enabled'
           | 'leaderboard_opt_in'
         >

@@ -1,8 +1,8 @@
 import { supabase } from '@/services/supabase';
-import { AppTabKey } from '@/types/app';
-import { AssistantMessage } from '@/types/assistant';
-import { ProfileRow, UserPreferencesRow } from '@/types/database';
-import { EnvironmentalSnapshot, LocationSelection } from '@/types/environment';
+import type { AppTabKey } from '@/types/app';
+import type { AssistantMessage } from '@/types/assistant';
+import type { ProfileRow, UserPreferencesRow } from '@/types/database';
+import type { EnvironmentalSnapshot, LocationSelection } from '@/types/environment';
 import { buildRuleSafeRecommendations, HEALTH_DISCLAIMER } from '@/utils/environmental';
 
 interface AskAssistantParams {
@@ -119,6 +119,9 @@ function buildLocalGroundedReply(params: AskAssistantParams): AssistantMessage {
   };
 }
 
+/**
+ * Creates a timestamped user message object for the assistant conversation log.
+ */
 export function createUserAssistantMessage(text: string): AssistantMessage {
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-u`,
@@ -128,6 +131,10 @@ export function createUserAssistantMessage(text: string): AssistantMessage {
   };
 }
 
+/**
+ * Sends a prompt to the grounded `ai-assistant` Gemini Edge Function and falls back
+ * transparently to a local snapshot-grounded response when the backend is unavailable.
+ */
 export async function askBreatheSafeAssistant(
   params: AskAssistantParams
 ): Promise<AssistantMessage> {

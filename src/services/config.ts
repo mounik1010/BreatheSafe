@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { IntegrationStatus } from '@/types/app';
+import type { IntegrationStatus } from '@/types/app';
 
 /**
  * Safe public client configuration.

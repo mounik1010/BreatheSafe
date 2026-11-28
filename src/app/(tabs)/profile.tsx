@@ -1,9 +1,6 @@
 import { router } from 'expo-router';
 import {
   AlertTriangle,
-  Award,
-  CheckCircle2,
-  Leaf,
   LogIn,
   LogOut,
   Moon,
@@ -18,7 +15,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { KinKithModal } from '@/components/leaderboards/KinKithModal';
+import { AchievementsSection } from '@/components/profile/AchievementsSection';
+import { AvatarBadge } from '@/components/profile/AvatarBadge';
 import { CompletionChart } from '@/components/profile/CompletionChart';
+import { HistorySection } from '@/components/profile/HistorySection';
 import { PreferencesModal } from '@/components/profile/PreferencesModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -97,13 +97,11 @@ export default function ProfileScreen() {
     >
       <Card variant="elevated" style={styles.profileCard}>
         <View style={styles.profileTop}>
-          <View
-            style={[styles.avatar, { backgroundColor: colors.primarySoft }]}
-          >
-            <Text style={[Typography.heading, { color: colors.primary }]}>
-              {initials || 'BS'}
-            </Text>
-          </View>
+          <AvatarBadge
+            avatarUrl={profile?.avatar_url}
+            initials={initials || 'BS'}
+            size={52}
+          />
           <View style={{ flex: 1 }}>
             <Text style={[Typography.heading, { color: colors.text }]}>
               {displayName}
@@ -238,93 +236,12 @@ export default function ProfileScreen() {
             <CompletionChart points={stats.chartPoints} />
           </View>
 
-          <View style={styles.section}>
-            <SectionHeader
-              title="Achievements"
-              subtitle="Unlocked automatically by backend completion checks"
-            />
-            <View style={styles.achGrid}>
-              {stats.achievements.map((ach) => (
-                <Card
-                  key={ach.id}
-                  variant={ach.unlocked ? 'tinted' : 'default'}
-                  padding="md"
-                  style={styles.achCard}
-                >
-                  <View style={styles.achHeader}>
-                    <Award
-                      size={16}
-                      color={ach.unlocked ? colors.primary : colors.textMuted}
-                    />
-                    <Badge
-                      label={ach.unlocked ? 'Unlocked' : 'Locked'}
-                      tone={ach.unlocked ? 'success' : 'neutral'}
-                    />
-                  </View>
-                  <Text
-                    style={[
-                      Typography.subheading,
-                      { color: colors.text, marginTop: Spacing.xs },
-                    ]}
-                  >
-                    {ach.title}
-                  </Text>
-                  <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                    {ach.description}
-                  </Text>
-                </Card>
-              ))}
-            </View>
-          </View>
+          <AchievementsSection achievements={stats.achievements} />
 
-          <View style={styles.section}>
-            <SectionHeader
-              title="Recent Challenge & Activity History"
-              subtitle="Server-verified completions & logged trips"
-            />
-            {stats.recentCompletions.length === 0 &&
-            stats.recentActivities.length === 0 ? (
-              <Card variant="default">
-                <Text style={[Typography.body, { color: colors.textMuted }]}>
-                  No completions or route trips recorded yet.
-                </Text>
-              </Card>
-            ) : (
-              <Card variant="default" style={{ gap: Spacing.sm }}>
-                {stats.recentCompletions.map((comp) => (
-                  <View key={comp.id} style={styles.historyRow}>
-                    <CheckCircle2 size={15} color={colors.success} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={[Typography.body, { color: colors.text }]}>
-                        {comp.challenge_title}
-                      </Text>
-                      <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                        +{comp.points_awarded} pts · {comp.co2_avoided_kg.toFixed(2)} kg CO2 ·{' '}
-                        {new Date(comp.completed_at).toLocaleDateString()}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-                {stats.recentActivities
-                  .filter((a) => a.activity_type === 'route_trip')
-                  .slice(0, 4)
-                  .map((act) => (
-                    <View key={act.id} style={styles.historyRow}>
-                      <Leaf size={15} color={colors.accent} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={[Typography.body, { color: colors.text }]}>
-                          {act.travel_mode?.toUpperCase() ?? 'TRIP'} ({act.route_preference ?? 'balanced'})
-                        </Text>
-                        <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                          {act.distance_km ?? '--'} km · {act.duration_min ?? '--'} min ·{' '}
-                          {new Date(act.created_at).toLocaleDateString()}
-                        </Text>
-                      </View>
-                    </View>
-                  ))}
-              </Card>
-            )}
-          </View>
+          <HistorySection
+            recentCompletions={stats.recentCompletions}
+            recentActivities={stats.recentActivities}
+          />
         </>
       ) : null}
 
@@ -359,6 +276,9 @@ export default function ProfileScreen() {
                 <Pressable
                   key={opt.key}
                   onPress={() => setMode(opt.key)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`${opt.label} appearance theme`}
                   style={[
                     styles.themeButton,
                     {
@@ -506,13 +426,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.md,
   },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   warningBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -548,24 +461,6 @@ const styles = StyleSheet.create({
   },
   periodCard: {
     flex: 1,
-  },
-  achGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  achCard: {
-    width: '48.5%',
-  },
-  achHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  historyRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
   },
   themeRow: {
     flexDirection: 'row',

@@ -44,7 +44,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --import ./tests/register-alias.mjs --test tests/core.test.ts"
+    "test": "node --import ./tests/register-alias.mjs --test tests/core.test.ts tests/services.test.ts tests/edgeLogic.test.ts"
   },
   "private": true
 }

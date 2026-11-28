@@ -268,6 +268,9 @@ export default function ChallengesScreen() {
             <Pressable
               key={item.key}
               onPress={() => setScope(item.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${item.label} challenges`}
               style={[
                 styles.segmentedItem,
                 active
@@ -295,6 +298,9 @@ export default function ChallengesScreen() {
             <Pressable
               key={period}
               onPress={() => setDuration(period)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${period} challenges`}
               style={[
                 styles.filterPill,
                 {
@@ -330,6 +336,9 @@ export default function ChallengesScreen() {
             <Pressable
               key={cat.key}
               onPress={() => setSelectedCategory(cat.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`Filter by ${cat.label}`}
               style={[
                 styles.categoryChip,
                 {

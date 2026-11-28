@@ -1,6 +1,6 @@
 import { searchCitiesOpenMeteo } from '@/services/environment';
 import { supabase } from '@/services/supabase';
-import {
+import type {
   LatLng,
   PlaceSuggestion,
   RoutePreference,
@@ -21,6 +21,11 @@ export interface PlaceSearchOutcome {
   notice?: string;
 }
 
+/**
+ * Searches destination places via the `routes-scoring` Edge Function (Google Places)
+ * and transparently falls back to Open-Meteo city geocoding if billing or deployment
+ * is unavailable.
+ */
 export async function searchDestinationPlaces(
   query: string,
   biasLocation?: LatLng
@@ -107,6 +112,40 @@ function buildPreferenceExplanation(
   return `${rankPrefix} balancing ${route.durationMin} min travel time against ${exposureText}.`;
 }
 
+/**
+ * Resolves a human-readable street or area label for a dropped map coordinate
+ * via the `routes-scoring` Edge Function, falling back cleanly to formatted
+ * coordinates when offline or geocoding billing is inactive.
+ */
+export async function reverseGeocodePoint(coord: LatLng): Promise<string> {
+  const fallbackLabel = `Pinned (${coord.latitude.toFixed(4)}, ${coord.longitude.toFixed(4)})`;
+  if (!supabase) {
+    return fallbackLabel;
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke<{
+      status?: string;
+      label?: string;
+    }>('routes-scoring', {
+      body: {
+        action: 'reverse_geocode',
+        location: coord,
+      },
+    });
+    if (!error && data?.status === 'ok' && typeof data.label === 'string' && data.label.trim()) {
+      return data.label.trim();
+    }
+    return fallbackLabel;
+  } catch {
+    return fallbackLabel;
+  }
+}
+
+/**
+ * Re-sorts previously fetched routes according to a user preference
+ * ('peaceful', 'balanced', or 'fast') and refreshes each route's explanation.
+ */
 export function rerankRoutesOutcome(
   outcome: RoutesComputationResult,
   preference: RoutePreference,
@@ -127,6 +166,10 @@ export function rerankRoutesOutcome(
   };
 }
 
+/**
+ * Computes candidate routes via Google Routes in `routes-scoring`, attaches
+ * 5-point Open-Meteo corridor exposure scores, and classifies them into distinct tags.
+ */
 export async function computePollutionAwareRoutes(params: {
   origin: LatLng;
   destination: LatLng;
@@ -209,6 +252,10 @@ export async function computePollutionAwareRoutes(params: {
   }
 }
 
+/**
+ * Records a user-initiated navigation handoff to `activity_history` so eco-stats
+ * and saved-CO2 metrics stay accurate across tabs.
+ */
 export async function logRouteNavigationActivity(params: {
   userId?: string;
   mode: TravelMode;

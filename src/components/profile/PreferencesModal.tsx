@@ -12,6 +12,10 @@ import {
   View,
 } from 'react-native';
 
+import {
+  AVATAR_PRESETS,
+  AvatarBadge,
+} from '@/components/profile/AvatarBadge';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -43,6 +47,7 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
 
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '');
   const [homeCity, setHomeCity] = useState(profile?.home_city ?? '');
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? '');
   const [locationSharing, setLocationSharing] = useState(
     profile?.location_sharing_enabled ?? false
   );
@@ -66,16 +71,29 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
   );
   const [saving, setSaving] = useState(false);
 
+  const initials = (displayName.trim() || 'BreatheSafe')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((s) => s.charAt(0).toUpperCase())
+    .join('');
+
   const handleSave = async () => {
     setSaving(true);
     const parsedThreshold = Math.min(
       500,
       Math.max(25, Number(aqiThreshold) || 101)
     );
+    const trimmedAvatar = avatarUrl.trim();
+    const validAvatar =
+      trimmedAvatar.startsWith('preset:') || /^https:\/\//i.test(trimmedAvatar)
+        ? trimmedAvatar
+        : null;
+
     const [pRes, prefRes] = await Promise.all([
       updateProfile({
         display_name: displayName.trim() || 'BreatheSafe Member',
         home_city: homeCity.trim() || null,
+        avatar_url: validAvatar,
         location_sharing_enabled: locationSharing,
         leaderboard_opt_in: leaderboardOptIn,
       }),
@@ -151,6 +169,93 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
                   },
                 ]}
               />
+            </View>
+
+            <View style={styles.field}>
+              <Text style={[Typography.caption, { color: colors.textMuted }]}>
+                Profile Avatar Preset or HTTPS Image URL
+              </Text>
+              <View style={styles.avatarPreviewRow}>
+                <AvatarBadge avatarUrl={avatarUrl} initials={initials} size={44} />
+                <TextInput
+                  value={avatarUrl}
+                  onChangeText={setAvatarUrl}
+                  placeholder="preset:leaf or https://..."
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="none"
+                  accessibilityLabel="Avatar preset or image URL"
+                  style={[
+                    styles.input,
+                    {
+                      flex: 1,
+                      color: colors.text,
+                      backgroundColor: colors.background,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                />
+              </View>
+              <View style={styles.chipGrid}>
+                <Pressable
+                  onPress={() => setAvatarUrl('')}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: avatarUrl.trim() === '' }}
+                  accessibilityLabel="Use initials avatar"
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor:
+                        avatarUrl.trim() === ''
+                          ? colors.primarySoft
+                          : colors.backgroundSecondary,
+                      borderColor:
+                        avatarUrl.trim() === '' ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      Typography.caption,
+                      {
+                        color:
+                          avatarUrl.trim() === '' ? colors.primary : colors.text,
+                      },
+                    ]}
+                  >
+                    Initials
+                  </Text>
+                </Pressable>
+                {AVATAR_PRESETS.map((preset) => {
+                  const active = avatarUrl === preset.value;
+                  return (
+                    <Pressable
+                      key={preset.value}
+                      onPress={() => setAvatarUrl(preset.value)}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={`Select ${preset.label} avatar`}
+                      style={[
+                        styles.chip,
+                        {
+                          backgroundColor: active
+                            ? colors.primarySoft
+                            : colors.backgroundSecondary,
+                          borderColor: active ? colors.primary : colors.border,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          Typography.caption,
+                          { color: active ? colors.primary : colors.text },
+                        ]}
+                      >
+                        {preset.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
 
             <View style={styles.field}>
@@ -383,6 +488,11 @@ const styles = StyleSheet.create({
   },
   field: {
     gap: 6,
+  },
+  avatarPreviewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   input: {
     minHeight: 44,

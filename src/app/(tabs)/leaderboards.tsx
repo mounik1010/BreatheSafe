@@ -116,6 +116,9 @@ export default function LeaderboardsScreen() {
             <Pressable
               key={item.key}
               onPress={() => setScope(item.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${item.label} leaderboard scope`}
               style={[
                 styles.segmentedItem,
                 active
@@ -143,6 +146,9 @@ export default function LeaderboardsScreen() {
             <Pressable
               key={item}
               onPress={() => setPeriod(item)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${item === 'weekly' ? 'Weekly' : 'Monthly'} standings`}
               style={[
                 styles.periodPill,
                 {

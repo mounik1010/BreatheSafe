@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { supabase } from '@/services/supabase';
 import { getAqiCategory } from '@/theme/tokens';
-import { SensitivityLevel } from '@/types/database';
-import {
+import type { SensitivityLevel } from '@/types/database';
+import type {
   CitySearchResult,
   EnvironmentalSnapshot,
   HourlyForecastPoint,
@@ -180,6 +180,10 @@ async function fetchDirectOpenMeteo(
   };
 }
 
+/**
+ * Fetches a live environmental snapshot via the `env-intelligence` Edge Function
+ * with automatic direct Open-Meteo fallback, computes personalized alerts, and caches it locally.
+ */
 export async function fetchEnvironmentalSnapshot(
   location: LocationSelection,
   aqiThreshold = 101,
@@ -218,6 +222,9 @@ export async function fetchEnvironmentalSnapshot(
   return snapshot;
 }
 
+/**
+ * Reads the most recently cached offline environmental snapshot from AsyncStorage.
+ */
 export async function loadCachedEnvironmentalSnapshot(): Promise<EnvironmentalSnapshot | null> {
   try {
     const raw = await AsyncStorage.getItem(SNAPSHOT_CACHE_KEY);
@@ -228,6 +235,10 @@ export async function loadCachedEnvironmentalSnapshot(): Promise<EnvironmentalSn
   }
 }
 
+/**
+ * Fetches Gemini-powered health guidance from `ai-recommendations`, falling back
+ * deterministically to rule-validated guidance if the Edge Function is unavailable.
+ */
 export async function fetchRecommendations(
   ctx: RecommendationRequestContext
 ): Promise<RecommendationsPayload> {
@@ -274,6 +285,9 @@ export async function fetchRecommendations(
   );
 }
 
+/**
+ * Searches matching global cities using the Open-Meteo geocoding endpoint without billing.
+ */
 export async function searchCitiesOpenMeteo(
   query: string
 ): Promise<CitySearchResult[]> {

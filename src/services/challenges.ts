@@ -1,5 +1,5 @@
 import { supabase } from '@/services/supabase';
-import {
+import type {
   ChallengeRow,
   SensitivityLevel,
   UserChallengeRow,
@@ -24,6 +24,10 @@ export interface ChallengesBundle {
   schemaWarning?: string;
 }
 
+/**
+ * Loads the active challenges catalog alongside the user's current-period participation
+ * and Kin/Kith group completion counts, degrading to a vetted local preview if needed.
+ */
 export async function fetchChallengesBundle(
   userId?: string
 ): Promise<ChallengesBundle> {
@@ -98,6 +102,9 @@ export async function fetchChallengesBundle(
   };
 }
 
+/**
+ * Persists a user's participation in a challenge for the current daily, weekly, or monthly period.
+ */
 export async function startChallenge(
   userId: string,
   challenge: ChallengeRow
@@ -125,6 +132,10 @@ export async function startChallenge(
   return data;
 }
 
+/**
+ * Invokes the server-side `complete_user_challenge` RPC to atomically award points,
+ * extend streaks, and enforce outdoor AQI safety rules.
+ */
 export async function completeChallengeOnBackend(
   challenge: ChallengeRow,
   currentAqi: number | null,
@@ -150,6 +161,10 @@ export async function completeChallengeOnBackend(
   return data;
 }
 
+/**
+ * Generates concise AQI- and sensitivity-aware rationale tags per challenge via Gemini,
+ * falling back cleanly to deterministic scoring when unavailable.
+ */
 export async function fetchChallengePersonalization(
   challenges: ChallengeRow[],
   aqi: number | null,
