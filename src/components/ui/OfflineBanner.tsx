@@ -28,7 +28,12 @@ export function OfflineBanner() {
           Offline — live environmental & route updates unavailable
         </Text>
       </View>
-      <Pressable onPress={() => void refreshConnectivity()} hitSlop={8}>
+      <Pressable
+        onPress={() => void refreshConnectivity()}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel="Retry network connectivity check"
+      >
         <Text
           style={[
             Typography.caption,

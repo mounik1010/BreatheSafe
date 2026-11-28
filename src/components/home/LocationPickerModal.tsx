@@ -79,6 +79,8 @@ export function LocationPickerModal({
             <Pressable
               onPress={onClose}
               hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Close location picker"
               style={[
                 styles.closeBtn,
                 { backgroundColor: colors.backgroundSecondary },
@@ -113,6 +115,7 @@ export function LocationPickerModal({
                 placeholderTextColor={colors.textMuted}
                 returnKeyType="search"
                 onSubmitEditing={() => void handleSearch()}
+                accessibilityLabel="Search city name"
                 style={[styles.input, { color: colors.text }]}
               />
             </View>
@@ -159,6 +162,8 @@ export function LocationPickerModal({
                         });
                         onClose();
                       }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Select ${label}`}
                       style={[
                         styles.cityItem,
                         {
@@ -197,6 +202,8 @@ export function LocationPickerModal({
                   onSelectLocation(preset);
                   onClose();
                 }}
+                accessibilityRole="button"
+                accessibilityLabel={`Select ${preset.label}`}
                 style={[
                   styles.cityItem,
                   {

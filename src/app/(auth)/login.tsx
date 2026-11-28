@@ -108,6 +108,7 @@ export default function LoginScreen() {
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 keyboardType="email-address"
+                accessibilityLabel="Email address"
                 style={[styles.input, { color: colors.text }]}
               />
             </View>
@@ -130,6 +131,7 @@ export default function LoginScreen() {
                 placeholder="Enter your password"
                 placeholderTextColor={colors.textMuted}
                 secureTextEntry
+                accessibilityLabel="Password"
                 style={[styles.input, { color: colors.text }]}
               />
             </View>
@@ -147,7 +149,11 @@ export default function LoginScreen() {
           <Text style={[Typography.body, { color: colors.textSecondary }]}>
             New to BreatheSafe?
           </Text>
-          <Pressable onPress={() => router.replace('/(auth)/signup')}>
+          <Pressable
+            onPress={() => router.replace('/(auth)/signup')}
+            accessibilityRole="link"
+            accessibilityLabel="Create a new account"
+          >
             <Text style={[Typography.subheading, { color: colors.primary }]}>
               Create an account
             </Text>

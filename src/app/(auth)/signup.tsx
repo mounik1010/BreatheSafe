@@ -116,6 +116,7 @@ export default function SignupScreen() {
                 onChangeText={setDisplayName}
                 placeholder="e.g., Aarav Sharma"
                 placeholderTextColor={colors.textMuted}
+                accessibilityLabel="Display name"
                 style={[styles.input, { color: colors.text }]}
               />
             </View>
@@ -139,6 +140,7 @@ export default function SignupScreen() {
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 keyboardType="email-address"
+                accessibilityLabel="Email address"
                 style={[styles.input, { color: colors.text }]}
               />
             </View>
@@ -161,6 +163,7 @@ export default function SignupScreen() {
                 placeholder="Create a strong password"
                 placeholderTextColor={colors.textMuted}
                 secureTextEntry
+                accessibilityLabel="Password (minimum 6 characters)"
                 style={[styles.input, { color: colors.text }]}
               />
             </View>
@@ -178,7 +181,11 @@ export default function SignupScreen() {
           <Text style={[Typography.body, { color: colors.textSecondary }]}>
             Already have an account?
           </Text>
-          <Pressable onPress={() => router.replace('/(auth)/login')}>
+          <Pressable
+            onPress={() => router.replace('/(auth)/login')}
+            accessibilityRole="link"
+            accessibilityLabel="Sign in to existing account"
+          >
             <Text style={[Typography.subheading, { color: colors.primary }]}>
               Sign In
             </Text>

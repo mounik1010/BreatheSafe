@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { StateCard } from '@/components/ui/StateCard';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -98,46 +99,15 @@ export default function LeaderboardsScreen() {
         )}
       </View>
 
-      <View
-        style={[
-          styles.segmentedTrack,
-          { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+      <SegmentedTabs
+        items={[
+          { key: 'all', label: 'All', accessibilityLabel: 'All leaderboard scope' },
+          { key: 'kin', label: 'Kin', accessibilityLabel: 'Kin leaderboard scope' },
+          { key: 'kith', label: 'Kith', accessibilityLabel: 'Kith leaderboard scope' },
         ]}
-      >
-        {(
-          [
-            { key: 'all', label: 'All' },
-            { key: 'kin', label: 'Kin' },
-            { key: 'kith', label: 'Kith' },
-          ] as const
-        ).map((item) => {
-          const active = scope === item.key;
-          return (
-            <Pressable
-              key={item.key}
-              onPress={() => setScope(item.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={`${item.label} leaderboard scope`}
-              style={[
-                styles.segmentedItem,
-                active
-                  ? { backgroundColor: colors.surface, borderColor: colors.border }
-                  : null,
-              ]}
-            >
-              <Text
-                style={[
-                  Typography.subheading,
-                  { color: active ? colors.text : colors.textMuted },
-                ]}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+        value={scope}
+        onChange={setScope}
+      />
 
       <View style={styles.periodRow}>
         {(['weekly', 'monthly'] as const).map((item) => {
@@ -357,21 +327,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.sm,
     marginBottom: Spacing.md,
-  },
-  segmentedTrack: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    gap: 4,
-  },
-  segmentedItem: {
-    flex: 1,
-    paddingVertical: Spacing.sm + 2,
-    borderRadius: Radii.sm + 2,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'transparent',
   },
   periodRow: {
     flexDirection: 'row',

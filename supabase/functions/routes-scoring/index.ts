@@ -4,6 +4,7 @@
 // Never fabricates routes, schedules, or pollution figures when billing/keys are unavailable.
 
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { classifyGoogleApiFailure } from '../_shared/googleErrors.ts';
 import {
   AqSample,
   computeCongestionRatio,
@@ -122,15 +123,14 @@ async function handleSearchPlaces(
 
   if (!placesRes.ok) {
     const errText = await placesRes.text();
-    const isBilling =
-      placesRes.status === 403 ||
-      placesRes.status === 429 ||
-      /billing|quota|permission/i.test(errText);
+    const failure = classifyGoogleApiFailure(
+      'Google Places API',
+      placesRes.status,
+      errText
+    );
     return jsonResponse({
-      status: isBilling ? 'unavailable_billing_or_key' : 'error',
-      message: isBilling
-        ? 'Google Places API requires active billing or quota on the GCP project.'
-        : `Places API error (${placesRes.status})`,
+      status: failure.status,
+      message: failure.message,
       places: [],
     });
   }
@@ -361,15 +361,14 @@ async function handleComputeRoutes(
 
   if (!routesRes.ok) {
     const errText = await routesRes.text();
-    const isBilling =
-      routesRes.status === 403 ||
-      routesRes.status === 429 ||
-      /billing|quota|permission/i.test(errText);
+    const failure = classifyGoogleApiFailure(
+      'Google Routes API',
+      routesRes.status,
+      errText
+    );
     return jsonResponse({
-      status: isBilling ? 'unavailable_billing_or_key' : 'error',
-      message: isBilling
-        ? 'Google Routes API is unavailable because GCP billing or API quota is not active.'
-        : `Google Routes API error (${routesRes.status})`,
+      status: failure.status,
+      message: failure.message,
       routes: [],
       dataFreshnessIso: new Date().toISOString(),
       aqSource: 'Open-Meteo Air Quality',

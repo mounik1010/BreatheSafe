@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { StateCard } from '@/components/ui/StateCard';
 import { useAssistant } from '@/context/AssistantContext';
 import { useAuth } from '@/context/AuthContext';
@@ -251,45 +252,14 @@ export default function ChallengesScreen() {
         </Card>
       ) : null}
 
-      <View
-        style={[
-          styles.segmentedTrack,
-          { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+      <SegmentedTabs
+        items={[
+          { key: 'individual', label: 'Individual', accessibilityLabel: 'Individual challenges' },
+          { key: 'kin_kith', label: 'Kin / Kith', accessibilityLabel: 'Kin / Kith challenges' },
         ]}
-      >
-        {(
-          [
-            { key: 'individual', label: 'Individual' },
-            { key: 'kin_kith', label: 'Kin / Kith' },
-          ] as const
-        ).map((item) => {
-          const active = scope === item.key;
-          return (
-            <Pressable
-              key={item.key}
-              onPress={() => setScope(item.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={`${item.label} challenges`}
-              style={[
-                styles.segmentedItem,
-                active
-                  ? { backgroundColor: colors.surface, borderColor: colors.border }
-                  : null,
-              ]}
-            >
-              <Text
-                style={[
-                  Typography.subheading,
-                  { color: active ? colors.text : colors.textMuted },
-                ]}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+        value={scope}
+        onChange={setScope}
+      />
 
       <View style={styles.filterRow}>
         {(['daily', 'weekly', 'monthly'] as const).map((period) => {
@@ -438,21 +408,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.sm,
-  },
-  segmentedTrack: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    gap: 4,
-  },
-  segmentedItem: {
-    flex: 1,
-    paddingVertical: Spacing.sm + 2,
-    borderRadius: Radii.sm + 2,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'transparent',
   },
   filterRow: {
     flexDirection: 'row',

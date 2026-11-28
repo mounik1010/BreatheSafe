@@ -54,6 +54,8 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <Pressable
           onPress={() => setPickerVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`Change location, currently ${location?.label ?? 'not selected'}`}
           style={[
             styles.locationPill,
             { backgroundColor: colors.surface, borderColor: colors.border },

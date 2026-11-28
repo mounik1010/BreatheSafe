@@ -1,11 +1,8 @@
-import { router } from 'expo-router';
 import {
-  ArrowUpRight,
   RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
-  Wrench,
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useRef, useState } from 'react';
@@ -23,6 +20,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AssistantMessageBubble } from '@/components/assistant/AssistantMessageBubble';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { useAssistant } from '@/context/AssistantContext';
@@ -61,23 +59,6 @@ const TAB_SUGGESTIONS: Record<AppTabKey, string[]> = {
     'How can I improve my indoor air quality?',
   ],
 };
-
-function tabToRoute(
-  tab: AppTabKey
-): '/(tabs)' | '/(tabs)/challenges' | '/(tabs)/drive' | '/(tabs)/leaderboards' | '/(tabs)/profile' {
-  switch (tab) {
-    case 'home':
-      return '/(tabs)';
-    case 'challenges':
-      return '/(tabs)/challenges';
-    case 'drive':
-      return '/(tabs)/drive';
-    case 'leaderboards':
-      return '/(tabs)/leaderboards';
-    case 'profile':
-      return '/(tabs)/profile';
-  }
-}
 
 export function AssistantModal() {
   const { isOpen, closeAssistant, activeTab, draftPrompt, setDraftPrompt } =
@@ -133,7 +114,12 @@ export function AssistantModal() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.backdrop, { backgroundColor: colors.overlay }]}
       >
-        <Pressable style={styles.dismissArea} onPress={closeAssistant} />
+        <Pressable
+          style={styles.dismissArea}
+          onPress={closeAssistant}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss AI Assistant"
+        />
         <View
           style={[
             styles.sheet,
@@ -238,6 +224,8 @@ export function AssistantModal() {
                     <Pressable
                       key={prompt}
                       onPress={() => void handleSend(prompt)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Ask: ${prompt}`}
                       style={({ pressed }) => [
                         styles.suggestionChip,
                         {
@@ -256,94 +244,13 @@ export function AssistantModal() {
               </>
             ) : (
               <View style={styles.chatList}>
-                {messages.map((msg) => {
-                  const isUser = msg.role === 'user';
-                  return (
-                    <View
-                      key={msg.id}
-                      style={[
-                        styles.bubble,
-                        isUser
-                          ? [
-                              styles.userBubble,
-                              { backgroundColor: colors.primary },
-                            ]
-                          : [
-                              styles.assistantBubble,
-                              {
-                                backgroundColor: colors.backgroundSecondary,
-                                borderColor: colors.border,
-                              },
-                            ],
-                      ]}
-                    >
-                      {!isUser ? (
-                        <View style={styles.metaBar}>
-                          <Badge
-                            label={
-                              msg.source === 'gemini_ai'
-                                ? 'Gemini AI'
-                                : 'Live Data Fallback'
-                            }
-                            tone={
-                              msg.source === 'gemini_ai' ? 'primary' : 'info'
-                            }
-                          />
-                          {msg.toolsUsed && msg.toolsUsed.length > 0 ? (
-                            <View style={styles.toolsRow}>
-                              <Wrench size={11} color={colors.textMuted} />
-                              <Text
-                                style={[
-                                  Typography.micro,
-                                  { color: colors.textMuted },
-                                ]}
-                              >
-                                {msg.toolsUsed.join(', ')}
-                              </Text>
-                            </View>
-                          ) : null}
-                        </View>
-                      ) : null}
-
-                      <Text
-                        style={[
-                          Typography.body,
-                          {
-                            color: isUser ? colors.primaryText : colors.text,
-                          },
-                        ]}
-                      >
-                        {msg.text}
-                      </Text>
-
-                      {!isUser && msg.suggestedTab && msg.suggestedTabLabel ? (
-                        <Pressable
-                          onPress={() => {
-                            closeAssistant();
-                            router.push(tabToRoute(msg.suggestedTab!));
-                          }}
-                          style={[
-                            styles.navChip,
-                            {
-                              backgroundColor: colors.surface,
-                              borderColor: colors.primary,
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              Typography.caption,
-                              { color: colors.primary, fontWeight: '700' },
-                            ]}
-                          >
-                            {msg.suggestedTabLabel}
-                          </Text>
-                          <ArrowUpRight size={14} color={colors.primary} />
-                        </Pressable>
-                      ) : null}
-                    </View>
-                  );
-                })}
+                {messages.map((msg) => (
+                  <AssistantMessageBubble
+                    key={msg.id}
+                    message={msg}
+                    onNavigate={closeAssistant}
+                  />
+                ))}
                 {sending ? (
                   <View style={styles.typingRow}>
                     <ActivityIndicator size="small" color={colors.primary} />
@@ -372,6 +279,7 @@ export function AssistantModal() {
               placeholderTextColor={colors.textMuted}
               returnKeyType="send"
               onSubmitEditing={() => void handleSend()}
+              accessibilityLabel="Ask BreatheSafe AI Assistant"
               style={[
                 styles.input,
                 {
@@ -486,41 +394,6 @@ const styles = StyleSheet.create({
   },
   chatList: {
     gap: Spacing.md,
-  },
-  bubble: {
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    gap: Spacing.xs + 2,
-  },
-  userBubble: {
-    alignSelf: 'flex-end',
-    maxWidth: '84%',
-  },
-  assistantBubble: {
-    alignSelf: 'stretch',
-    borderWidth: 1,
-  },
-  metaBar: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: Spacing.xs + 2,
-  },
-  toolsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  navChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 4,
-    marginTop: 4,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
   },
   typingRow: {
     flexDirection: 'row',

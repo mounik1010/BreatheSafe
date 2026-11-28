@@ -5,7 +5,6 @@ import {
   LogOut,
   Moon,
   Settings,
-  Shield,
   Smartphone,
   Sun,
   UserPlus,
@@ -19,6 +18,7 @@ import { AchievementsSection } from '@/components/profile/AchievementsSection';
 import { AvatarBadge } from '@/components/profile/AvatarBadge';
 import { CompletionChart } from '@/components/profile/CompletionChart';
 import { HistorySection } from '@/components/profile/HistorySection';
+import { IntegrationStatusCard } from '@/components/profile/IntegrationStatusCard';
 import { PreferencesModal } from '@/components/profile/PreferencesModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -311,83 +311,10 @@ export default function ProfileScreen() {
         </Card>
       </View>
 
-      <View style={styles.section}>
-        <SectionHeader
-          title="Integration & Security Status"
-          subtitle="Client exposes only public/app-restricted config"
-        />
-        <Card variant="default" style={styles.statusList}>
-          <View style={styles.statusRow}>
-            <Text style={[Typography.body, { color: colors.text }]}>
-              Open-Meteo Weather & Air Quality
-            </Text>
-            <Badge label="Ready (No Billing)" tone="success" />
-          </View>
-          <View style={styles.statusRow}>
-            <Text style={[Typography.body, { color: colors.text }]}>
-              Supabase Auth & Postgres RLS
-            </Text>
-            <Badge
-              label={
-                !status.supabaseConfigured
-                  ? 'Missing .env'
-                  : schemaMissingWarning
-                    ? 'Run SQL Migrations'
-                    : 'Connected'
-              }
-              tone={
-                !status.supabaseConfigured
-                  ? 'danger'
-                  : schemaMissingWarning
-                    ? 'warning'
-                    : 'success'
-              }
-            />
-          </View>
-          <View style={styles.statusRow}>
-            <Text style={[Typography.body, { color: colors.text }]}>
-              Android Maps SDK Credential
-            </Text>
-            <Badge
-              label={
-                status.googleMapsMobileConfigured.android
-                  ? 'Configured'
-                  : 'Optional / Pending'
-              }
-              tone={
-                status.googleMapsMobileConfigured.android ? 'success' : 'neutral'
-              }
-            />
-          </View>
-          <View style={styles.statusRow}>
-            <Text style={[Typography.body, { color: colors.text }]}>
-              iOS Maps SDK Credential
-            </Text>
-            <Badge
-              label={
-                status.googleMapsMobileConfigured.ios
-                  ? 'Configured'
-                  : 'Optional / Pending'
-              }
-              tone={
-                status.googleMapsMobileConfigured.ios ? 'success' : 'neutral'
-              }
-            />
-          </View>
-          <View style={styles.securityNote}>
-            <Shield size={15} color={colors.primary} />
-            <Text
-              style={[
-                Typography.caption,
-                { color: colors.textMuted, flex: 1 },
-              ]}
-            >
-              Gemini, Google Server (Routes/Places/Geocoding/AQ), and Supabase
-              secret keys stay exclusively in Supabase Edge Functions.
-            </Text>
-          </View>
-        </Card>
-      </View>
+      <IntegrationStatusCard
+        status={status}
+        schemaMissingWarning={schemaMissingWarning}
+      />
 
       {user ? (
         <View style={styles.section}>
@@ -475,20 +402,5 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 4,
     borderRadius: Radii.sm,
     borderWidth: 1,
-  },
-  statusList: {
-    gap: Spacing.md,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-  },
-  securityNote: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-    paddingTop: Spacing.xs,
   },
 });

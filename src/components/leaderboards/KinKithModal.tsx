@@ -1,4 +1,4 @@
-import { Check, MapPin, Trash2, UserPlus, X } from 'lucide-react-native';
+import { UserPlus, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 
-import { Badge } from '@/components/ui/Badge';
+import { ConnectionItemCard } from '@/components/leaderboards/ConnectionItemCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useTheme } from '@/context/ThemeContext';
@@ -109,6 +109,8 @@ export function KinKithModal({
             <Pressable
               onPress={onClose}
               hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Close Kin and Kith modal"
               style={[
                 styles.closeBtn,
                 { backgroundColor: colors.backgroundSecondary },
@@ -148,6 +150,11 @@ export function KinKithModal({
                   <Pressable
                     key={t}
                     onPress={() => setRelType(t)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={
+                      t === 'kin' ? 'Invite as Kin (Family)' : 'Invite as Kith (Friend)'
+                    }
                     style={[
                       styles.typeBtn,
                       {
@@ -180,6 +187,7 @@ export function KinKithModal({
                 placeholder="Email or Member UUID"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
+                accessibilityLabel="Friend or family member email or UUID"
                 style={[
                   styles.input,
                   {
@@ -223,131 +231,23 @@ export function KinKithModal({
                 </Text>
               ) : (
                 connections.map((conn) => (
-                  <Card key={conn.connection_id} variant="default" padding="md">
-                    <View style={styles.connTop}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[Typography.subheading, { color: colors.text }]}>
-                          {conn.display_name}
-                        </Text>
-                        <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                          {conn.relationship_type.toUpperCase()} · {conn.status}
-                          {conn.status === 'accepted'
-                            ? ` · ${conn.total_points} pts · ${conn.current_streak}d streak`
-                            : ''}
-                        </Text>
-                        {conn.peer_city ? (
-                          <Text style={[Typography.caption, { color: colors.accent }]}>
-                            Shared city: {conn.peer_city}
-                          </Text>
-                        ) : null}
-                      </View>
-                      <Badge
-                        label={conn.relationship_type.toUpperCase()}
-                        tone={conn.relationship_type === 'kin' ? 'primary' : 'info'}
-                      />
-                    </View>
-
-                    <View style={styles.connActions}>
-                      {conn.status === 'pending' &&
-                      conn.direction === 'incoming' ? (
-                        <>
-                          <Pressable
-                            onPress={() =>
-                              void respondToConnectionInvite(
-                                conn.connection_id,
-                                'accepted'
-                              ).then(loadConnections)
-                            }
-                            style={[
-                              styles.actionChip,
-                              { backgroundColor: colors.successSoft },
-                            ]}
-                          >
-                            <Check size={14} color={colors.success} />
-                            <Text style={[Typography.caption, { color: colors.success }]}>
-                              Accept
-                            </Text>
-                          </Pressable>
-                          <Pressable
-                            onPress={() =>
-                              void respondToConnectionInvite(
-                                conn.connection_id,
-                                'declined'
-                              ).then(loadConnections)
-                            }
-                            style={[
-                              styles.actionChip,
-                              { backgroundColor: colors.dangerSoft },
-                            ]}
-                          >
-                            <X size={14} color={colors.danger} />
-                            <Text style={[Typography.caption, { color: colors.danger }]}>
-                              Decline
-                            </Text>
-                          </Pressable>
-                        </>
-                      ) : null}
-
-                      {conn.status === 'accepted' ? (
-                        <Pressable
-                          onPress={() =>
-                            void toggleConnectionLocationShare(
-                              conn.connection_id,
-                              !conn.share_location
-                            ).then(loadConnections)
-                          }
-                          style={[
-                            styles.actionChip,
-                            {
-                              backgroundColor: conn.share_location
-                                ? colors.primarySoft
-                                : colors.backgroundSecondary,
-                            },
-                          ]}
-                        >
-                          <MapPin
-                            size={14}
-                            color={
-                              conn.share_location
-                                ? colors.primary
-                                : colors.textMuted
-                            }
-                          />
-                          <Text
-                            style={[
-                              Typography.caption,
-                              {
-                                color: conn.share_location
-                                  ? colors.primary
-                                  : colors.textSecondary,
-                              },
-                            ]}
-                          >
-                            {conn.share_location
-                              ? 'City Shared'
-                              : 'City Hidden'}
-                          </Text>
-                        </Pressable>
-                      ) : null}
-
-                      <Pressable
-                        onPress={() =>
-                          void removeConnection(conn.connection_id).then(
-                            loadConnections
-                          )
-                        }
-                        style={[
-                          styles.actionChip,
-                          { backgroundColor: colors.backgroundSecondary },
-                        ]}
-                      >
-                        <Trash2 size={14} color={colors.textMuted} />
-                        <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                          Remove
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </Card>
+                  <ConnectionItemCard
+                    key={conn.connection_id}
+                    connection={conn}
+                    onRespond={(id, status) =>
+                      void respondToConnectionInvite(id, status).then(
+                        loadConnections
+                      )
+                    }
+                    onToggleLocationShare={(id, share) =>
+                      void toggleConnectionLocationShare(id, share).then(
+                        loadConnections
+                      )
+                    }
+                    onRemove={(id) =>
+                      void removeConnection(id).then(loadConnections)
+                    }
+                  />
                 ))
               )}
             </ScrollView>
@@ -410,25 +310,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: Spacing.md,
     fontSize: 13,
-  },
-  connTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-  },
-  connActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-    marginTop: Spacing.sm,
-  },
-  actionChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
   },
 });

@@ -13,9 +13,9 @@ import {
 } from 'react-native';
 
 import {
-  AVATAR_PRESETS,
-  AvatarBadge,
-} from '@/components/profile/AvatarBadge';
+  AvatarSelector,
+} from '@/components/profile/AvatarSelector';
+import { OptionChipGroup } from '@/components/profile/OptionChipGroup';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -38,8 +38,18 @@ const SENSITIVITIES: { key: SensitivityLevel; label: string }[] = [
   { key: 'elderly_child', label: 'Child / Older Adult' },
 ];
 
-const COMMUTE_MODES: CommuteMode[] = ['transit', 'walk', 'run', 'drive'];
-const ROUTE_STYLES: RouteStyle[] = ['fast', 'balanced', 'peaceful'];
+const COMMUTE_OPTIONS: { key: CommuteMode; label: string }[] = [
+  { key: 'transit', label: 'TRANSIT' },
+  { key: 'walk', label: 'WALK' },
+  { key: 'run', label: 'RUN' },
+  { key: 'drive', label: 'DRIVE' },
+];
+
+const ROUTE_STYLE_OPTIONS: { key: RouteStyle; label: string }[] = [
+  { key: 'fast', label: 'FAST' },
+  { key: 'balanced', label: 'BALANCED' },
+  { key: 'peaceful', label: 'PEACEFUL' },
+];
 
 export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
   const { colors } = useTheme();
@@ -138,6 +148,8 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
             <Pressable
               onPress={onClose}
               hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Close preferences modal"
               style={[
                 styles.closeBtn,
                 { backgroundColor: colors.backgroundSecondary },
@@ -160,6 +172,7 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
                 onChangeText={setDisplayName}
                 placeholder="Your display name"
                 placeholderTextColor={colors.textMuted}
+                accessibilityLabel="Display name"
                 style={[
                   styles.input,
                   {
@@ -171,92 +184,11 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
               />
             </View>
 
-            <View style={styles.field}>
-              <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                Profile Avatar Preset or HTTPS Image URL
-              </Text>
-              <View style={styles.avatarPreviewRow}>
-                <AvatarBadge avatarUrl={avatarUrl} initials={initials} size={44} />
-                <TextInput
-                  value={avatarUrl}
-                  onChangeText={setAvatarUrl}
-                  placeholder="preset:leaf or https://..."
-                  placeholderTextColor={colors.textMuted}
-                  autoCapitalize="none"
-                  accessibilityLabel="Avatar preset or image URL"
-                  style={[
-                    styles.input,
-                    {
-                      flex: 1,
-                      color: colors.text,
-                      backgroundColor: colors.background,
-                      borderColor: colors.border,
-                    },
-                  ]}
-                />
-              </View>
-              <View style={styles.chipGrid}>
-                <Pressable
-                  onPress={() => setAvatarUrl('')}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: avatarUrl.trim() === '' }}
-                  accessibilityLabel="Use initials avatar"
-                  style={[
-                    styles.chip,
-                    {
-                      backgroundColor:
-                        avatarUrl.trim() === ''
-                          ? colors.primarySoft
-                          : colors.backgroundSecondary,
-                      borderColor:
-                        avatarUrl.trim() === '' ? colors.primary : colors.border,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      Typography.caption,
-                      {
-                        color:
-                          avatarUrl.trim() === '' ? colors.primary : colors.text,
-                      },
-                    ]}
-                  >
-                    Initials
-                  </Text>
-                </Pressable>
-                {AVATAR_PRESETS.map((preset) => {
-                  const active = avatarUrl === preset.value;
-                  return (
-                    <Pressable
-                      key={preset.value}
-                      onPress={() => setAvatarUrl(preset.value)}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected: active }}
-                      accessibilityLabel={`Select ${preset.label} avatar`}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active
-                            ? colors.primarySoft
-                            : colors.backgroundSecondary,
-                          borderColor: active ? colors.primary : colors.border,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          Typography.caption,
-                          { color: active ? colors.primary : colors.text },
-                        ]}
-                      >
-                        {preset.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+            <AvatarSelector
+              avatarUrl={avatarUrl}
+              initials={initials}
+              onChangeAvatarUrl={setAvatarUrl}
+            />
 
             <View style={styles.field}>
               <Text style={[Typography.caption, { color: colors.textMuted }]}>
@@ -267,6 +199,7 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
                 onChangeText={setHomeCity}
                 placeholder="e.g., New Delhi"
                 placeholderTextColor={colors.textMuted}
+                accessibilityLabel="Preferred home city"
                 style={[
                   styles.input,
                   {
@@ -278,110 +211,26 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
               />
             </View>
 
-            <View style={styles.field}>
-              <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                Respiratory Sensitivity
-              </Text>
-              <View style={styles.chipGrid}>
-                {SENSITIVITIES.map((s) => {
-                  const active = sensitivity === s.key;
-                  return (
-                    <Pressable
-                      key={s.key}
-                      onPress={() => setSensitivity(s.key)}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active
-                            ? colors.primarySoft
-                            : colors.backgroundSecondary,
-                          borderColor: active ? colors.primary : colors.border,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          Typography.caption,
-                          { color: active ? colors.primary : colors.text },
-                        ]}
-                      >
-                        {s.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+            <OptionChipGroup
+              label="Respiratory Sensitivity"
+              options={SENSITIVITIES}
+              value={sensitivity}
+              onChange={setSensitivity}
+            />
 
-            <View style={styles.field}>
-              <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                Preferred Commute Mode
-              </Text>
-              <View style={styles.chipGrid}>
-                {COMMUTE_MODES.map((m) => {
-                  const active = commuteMode === m;
-                  return (
-                    <Pressable
-                      key={m}
-                      onPress={() => setCommuteMode(m)}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active
-                            ? colors.primarySoft
-                            : colors.backgroundSecondary,
-                          borderColor: active ? colors.primary : colors.border,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          Typography.caption,
-                          { color: active ? colors.primary : colors.text },
-                        ]}
-                      >
-                        {m.toUpperCase()}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+            <OptionChipGroup
+              label="Preferred Commute Mode"
+              options={COMMUTE_OPTIONS}
+              value={commuteMode}
+              onChange={setCommuteMode}
+            />
 
-            <View style={styles.field}>
-              <Text style={[Typography.caption, { color: colors.textMuted }]}>
-                Default Route Priority
-              </Text>
-              <View style={styles.chipGrid}>
-                {ROUTE_STYLES.map((styleOpt) => {
-                  const active = routeStyle === styleOpt;
-                  return (
-                    <Pressable
-                      key={styleOpt}
-                      onPress={() => setRouteStyle(styleOpt)}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active
-                            ? colors.primarySoft
-                            : colors.backgroundSecondary,
-                          borderColor: active ? colors.primary : colors.border,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          Typography.caption,
-                          { color: active ? colors.primary : colors.text },
-                        ]}
-                      >
-                        {styleOpt.toUpperCase()}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+            <OptionChipGroup
+              label="Default Route Priority"
+              options={ROUTE_STYLE_OPTIONS}
+              value={routeStyle}
+              onChange={setRouteStyle}
+            />
 
             <View style={styles.field}>
               <Text style={[Typography.caption, { color: colors.textMuted }]}>
@@ -391,6 +240,7 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
                 value={aqiThreshold}
                 onChangeText={setAqiThreshold}
                 keyboardType="numeric"
+                accessibilityLabel="Personal AQI alert threshold between 25 and 500"
                 style={[
                   styles.input,
                   {
@@ -411,7 +261,11 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
                   Tailors indoor air quality guidance
                 </Text>
               </View>
-              <Switch value={purifier} onValueChange={setPurifier} />
+              <Switch
+                value={purifier}
+                onValueChange={setPurifier}
+                accessibilityLabel="Indoor HEPA purifier available"
+              />
             </View>
 
             <View style={styles.switchRow}>
@@ -426,6 +280,7 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
               <Switch
                 value={leaderboardOptIn}
                 onValueChange={setLeaderboardOptIn}
+                accessibilityLabel="Participate in leaderboards"
               />
             </View>
 
@@ -441,6 +296,7 @@ export function PreferencesModal({ visible, onClose }: PreferencesModalProps) {
               <Switch
                 value={locationSharing}
                 onValueChange={setLocationSharing}
+                accessibilityLabel="Allow optional city sharing with Kin and Kith"
               />
             </View>
 
@@ -489,28 +345,12 @@ const styles = StyleSheet.create({
   field: {
     gap: 6,
   },
-  avatarPreviewRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
   input: {
     minHeight: 44,
     borderRadius: Radii.sm,
     borderWidth: 1,
     paddingHorizontal: Spacing.md,
     fontSize: 14,
-  },
-  chipGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.xs + 2,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs + 3,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
   },
   switchRow: {
     flexDirection: 'row',

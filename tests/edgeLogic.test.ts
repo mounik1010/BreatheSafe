@@ -8,6 +8,7 @@ import {
   buildRuleSafeRecommendations,
   computeEnvironmentalAlerts,
 } from '../src/utils/environmental.ts';
+import { classifyGoogleApiFailure } from '../supabase/functions/_shared/googleErrors.ts';
 import {
   computeCongestionRatio,
   computeCorridorExposure,
@@ -160,4 +161,19 @@ test('safety edge cases handle null AQI, sensitive thresholds, stagnant smog ale
   };
   assert.equal(getChallengeSafetyBlockReason(outdoorRun, 95, 'standard'), null);
   assert.ok(getChallengeSafetyBlockReason(outdoorRun, 95, 'elderly_child') !== null);
+});
+
+test('edge googleErrors helper classifies billing/quota vs transient HTTP failures accurately', () => {
+  const billing403 = classifyGoogleApiFailure('Google Routes API', 403, 'PERMISSION_DENIED');
+  assert.equal(billing403.status, 'unavailable_billing_or_key');
+  assert.equal(billing403.isBillingOrQuota, true);
+  assert.ok(billing403.message.includes('billing or quota'));
+
+  const quotaBody = classifyGoogleApiFailure('Google Places API', 400, 'Quota exceeded for billing account');
+  assert.equal(quotaBody.status, 'unavailable_billing_or_key');
+
+  const transient502 = classifyGoogleApiFailure('Google Routes API', 502, 'Bad Gateway');
+  assert.equal(transient502.status, 'error');
+  assert.equal(transient502.isBillingOrQuota, false);
+  assert.equal(transient502.message, 'Google Routes API error (502)');
 });

@@ -49,7 +49,12 @@ export function RouteResultCard({
           : ('danger' as const);
 
   return (
-    <Pressable onPress={onSelect}>
+    <Pressable
+      onPress={onSelect}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`Route ${route.summary}, ${route.distanceKm} kilometers, ${route.durationMin} minutes, ${route.exposureScore !== null ? `exposure ${route.exposureScore}` : 'exposure unavailable'}`}
+    >
       <Card
         variant={selected ? 'tinted' : 'default'}
         style={[
